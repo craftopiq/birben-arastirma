@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com https://script.google.com https://script.googleusercontent.com; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; worker-src 'self' blob:; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>BirBen – Araştırma çekimi</title>
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main>
+  <div id="deneme-bandi" class="bant" hidden>Deneme modu: hiçbir şey yüklenmez.</div>
+
+  <!-- 1. Giriş -->
+  <section id="giris">
+    <h1>BirBen cilt araştırması</h1>
+    <p>Yüzdeki görünür kızarıklığı ölçen bir model geliştiriyoruz. Katkın için yaklaşık
+      <b>2 dakikada</b> 3 makyajsız selfie çekeceğiz.</p>
+    <ol class="adimlar">
+      <li>Açık rıza metnini oku ve onayla</li>
+      <li>Üç kısa soru</li>
+      <li>Kamera seni yönlendirir, fotoğrafı kendisi çeker</li>
+    </ol>
+    <p class="soluk">Fotoğraflar adın yerine bir kodla saklanır. Bu bir tanı aracı değildir.</p>
+    <div id="tarayici-uyarisi" class="uyari" hidden>
+      Kamera bu uygulamanın içinde açılmayabilir. Sağ üstteki menüden
+      <b>“Tarayıcıda aç”</b> (Safari / Chrome) seçeneğini kullan.
+    </div>
+    <div id="davet-yok" class="uyari" hidden>
+      Bu sayfa yalnızca davet bağlantısıyla açılır. Bağlantıyı sana gönderen kişiden yeniden iste.
+    </div>
+    <div id="donen-kullanici" hidden>
+      <p>Tekrar hoş geldin! Kodun: <b id="donen-kod"></b></p>
+      <button id="yeni-oturum" class="ana">Yeni çekim yap</button>
+      <button id="kaydi-unut" class="ikincil">Bu cihazdaki kaydı unut</button>
+    </div>
+    <button id="basla" class="ana">Başla</button>
+  </section>
+
+  <!-- 2. Açık rıza -->
+  <section id="riza" hidden>
+    <h2>Açık rıza metni</h2>
+    <div id="riza-metni" class="metin"></div>
+    <label class="alan">Ad soyad
+      <input id="ad-soyad" autocomplete="name" maxlength="80" required></label>
+    <label class="alan">Telefon veya e-posta
+      <small>Rızanı geri almak istersen sana ulaşabilmemiz için.</small>
+      <input id="iletisim" autocomplete="email" maxlength="80" required></label>
+    <label class="kutu"><input type="checkbox" id="yas18"> 18 yaşından büyüğüm</label>
+    <label class="kutu"><input type="checkbox" id="acik-riza"> <span id="acik-riza-metni"></span></label>
+    <fieldset>
+      <legend>Başvuru videosu ve sunum (isteğe bağlı)</legend>
+      <small>Yüzümün BirBen'in hibe başvurusu videosunda veya sunumunda gösterilmesine izin
+        veriyor musun? “Hayır” demen katılımını etkilemez.</small>
+      <label class="kutu"><input type="radio" name="video" value="Evet"> Evet, izin veriyorum</label>
+      <label class="kutu"><input type="radio" name="video" value="Hayır"> Hayır</label>
+    </fieldset>
+    <p id="riza-hata" class="hata" role="alert"></p>
+    <button id="riza-ileri" class="ana">Devam</button>
+  </section>
+
+  <!-- 3. Bilgiler -->
+  <section id="bilgiler" hidden>
+    <h2>Üç kısa soru</h2>
+    <p class="soluk">Sonuçları farklı gruplarda ayrı ayrı doğrulamak için soruyoruz.</p>
+    <fieldset data-alan="cinsiyet"><legend>Cinsiyet</legend></fieldset>
+    <fieldset data-alan="yas_araligi"><legend>Yaş aralığı</legend></fieldset>
+    <fieldset data-alan="cilt_tonu"><legend>Cilt tonu (kendi değerlendirmen)</legend></fieldset>
+    <p id="bilgi-hata" class="hata" role="alert"></p>
+    <button id="kaydol" class="ana">Kaydet ve devam et</button>
+  </section>
+
+  <!-- 4. Hazırlık -->
+  <section id="hazirlik" hidden>
+    <h2>Çekimden önce</h2>
+    <p>Kodun: <b class="kod-goster"></b></p>
+    <label class="kutu"><input type="checkbox" class="kontrol"> Makyajsızım (fondöten, kapatıcı, pudra, allık yok)</label>
+    <label class="kutu"><input type="checkbox" class="kontrol"> Gözlüğümü çıkardım</label>
+    <label class="kutu"><input type="checkbox" class="kontrol"> Saçım alnımda değil (gerekirse toka)</label>
+    <label class="kutu"><input type="checkbox" class="kontrol"> Yüzüm pencereye ya da beyaz ışığa dönük; renkli ışık yok</label>
+    <p id="model-durumu" class="soluk"></p>
+    <p id="hazirlik-hata" class="hata" role="alert"></p>
+    <button id="kamera-ac" class="ana" disabled>Kamerayı aç</button>
+  </section>
+
+  <!-- 5. Kamera -->
+  <section id="kamera" hidden>
+    <div class="sahne">
+      <video id="video" playsinline muted></video>
+      <svg class="cerceve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <ellipse id="oval" cx="50" cy="44" rx="27" ry="30"></ellipse>
+      </svg>
+      <div id="geri-sayim" class="geri-sayim" hidden></div>
+    </div>
+    <p id="yonerge" class="yonerge" aria-live="polite">Kamera açılıyor…</p>
+    <div class="kareler" id="kare-noktalari"></div>
+    <button id="kamera-iptal" class="ikincil">Vazgeç</button>
+  </section>
+
+  <!-- 6. Önizleme ve yükleme -->
+  <section id="onizleme" hidden>
+    <h2>Fotoğrafların</h2>
+    <div id="kucukler" class="kucukler"></div>
+    <p id="yukleme-durumu" class="soluk"></p>
+    <p id="yukleme-hata" class="hata" role="alert"></p>
+    <button id="yukle" class="ana">Gönder</button>
+    <button id="tekrar-cek" class="ikincil">Tekrar çek</button>
+  </section>
+
+  <!-- 7. Bitti -->
+  <section id="bitti" hidden>
+    <h2>Teşekkürler!</h2>
+    <p>Fotoğrafların kaydedildi. Kodun: <b class="kod-goster"></b></p>
+    <p>Farklı bir gün tekrar çekersen, zaman içindeki değişimi ölçmemize çok yardımcı olur.
+      Bu linki aynı telefonda açman yeterli.</p>
+    <p class="soluk">Rızanı geri almak ya da fotoğraflarını sildirmek için kodunu yazarak
+      <span class="iletisim-goster"></span> adresine yazabilirsin.</p>
+    <button id="bastan" class="ikincil">Başa dön</button>
+  </section>
+</main>
+<script type="module" src="uygulama.js"></script>
+</body>
+</html>
