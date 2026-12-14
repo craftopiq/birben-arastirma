@@ -72,7 +72,10 @@ async function sunucuya(veri) {
       signal: iptal.signal,
     });
     const govde = await yanit.json();
-    if (!govde.tamam) throw new Error(govde.hata || "Kaydedilemedi");
+    if (!govde.tamam) {
+      // ayrinti: sunucu kurulum sorununu teşhis etmek için (ekran görüntüsüyle bize iletilebilir).
+      throw new Error((govde.hata || "Kaydedilemedi") + (govde.ayrinti ? ` (ayrıntı: ${govde.ayrinti})` : ""));
+    }
     return govde;
   } catch (e) {
     if (e.name === "AbortError") throw new Error("Bağlantı zaman aşımına uğradı; tekrar dene");
