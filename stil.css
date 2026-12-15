@@ -60,3 +60,11 @@ button.ikincil { background: transparent; color: var(--vurgu); border: 1.5px sol
   background: none; border: 1px solid #d9cfe3; color: var(--vurgu); border-radius: 999px;
   padding: 4px 12px; font: inherit; font-size: 14px; width: auto; min-height: 0; cursor: pointer;
 }
+
+.paylasim { display: flex; flex-direction: column; gap: 8px; }
+.paylasim-durum { margin: 0; overflow-wrap: anywhere; }
+#qr-resim {
+  width: min(100%, 320px); aspect-ratio: 1; align-self: center; background: #fff;
+  border-radius: 12px; image-rendering: pixelated;
+}
+#qr h2, #qr p { text-align: center; }

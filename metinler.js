@@ -80,6 +80,17 @@ export const METINLER = {
     baglanti_yok: "İnternet bağlantısını kontrol edip tekrar dene",
     kaydedilemedi: "Kaydedilemedi",
     ayrinti: "ayrıntı",
+    arkadasina_gonder: "Arkadaşına gönder",
+    qr_goster: "QR kodu göster",
+    paylas_cagri: "Çevrende katılmak isteyen varsa linki gönderebilirsin:",
+    paylasim_metni:
+      "BirBen'in cilt araştırmasına 2 dakikalık makyajsız bir selfie ile katkı verebilirsin. Linki Safari veya Chrome'da aç:",
+    link_kopyalandi: "Link kopyalandı; istediğin yere yapıştırabilirsin.",
+    link_kopyalanamadi: "Kopyalanamadı. Linki elle kopyala:",
+    qr_baslik: "Telefonunun kamerasıyla okut",
+    qr_aciklama: "BirBen cilt araştırması · 2 dakikalık makyajsız selfie",
+    qr_yuklenemedi: "QR kodu oluşturulamadı; internet bağlantını kontrol et.",
+    kapat: "Kapat",
   },
   en: {
     sayfa_basligi: "BirBen – Research photo session",
@@ -155,6 +166,17 @@ export const METINLER = {
     baglanti_yok: "Check your internet connection and try again",
     kaydedilemedi: "Could not be saved",
     ayrinti: "details",
+    arkadasina_gonder: "Send to a friend",
+    qr_goster: "Show QR code",
+    paylas_cagri: "If someone you know would like to take part, you can send them the link:",
+    paylasim_metni:
+      "You can contribute to BirBen's skin research with a 2-minute makeup-free selfie. Open the link in Safari or Chrome:",
+    link_kopyalandi: "Link copied; you can paste it anywhere.",
+    link_kopyalanamadi: "Could not copy. Copy the link manually:",
+    qr_baslik: "Scan with your phone camera",
+    qr_aciklama: "BirBen skin research · 2-minute makeup-free selfie",
+    qr_yuklenemedi: "The QR code could not be created; check your internet connection.",
+    kapat: "Close",
   },
 };
 

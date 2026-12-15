@@ -1,6 +1,7 @@
 // BirBen araştırma çekim sayfası: rıza → bilgiler → yönlendirmeli kamera → yükleme.
 import * as A from "./ayar.js";
 import { degerlendir, geometri, isikOlc } from "./kalite.js";
+import { QR_KUTUPHANESI, davetLinki } from "./paylas.js";
 import { METINLER, SECENEK_ETIKETLERI, SUNUCU_HATALARI_EN, YONERGELER, dilSec } from "./metinler.js";
 import {
   ACIK_RIZA_ONAYI,
@@ -17,7 +18,7 @@ const DIL_ANAHTARI = "birben-cekim-dil";
 const DENEME = !A.KAYIT_ADRESI;
 
 const $ = (id) => document.getElementById(id);
-const BOLUMLER = ["giris", "riza", "bilgiler", "hazirlik", "kamera", "onizleme", "bitti"];
+const BOLUMLER = ["giris", "riza", "bilgiler", "hazirlik", "kamera", "onizleme", "bitti", "qr"];
 
 // Dil, davet kodu adresten silinmeden ÖNCE okunur (?dil=en ile İngilizce link verilebilir).
 const adres = new URLSearchParams(location.search);
@@ -75,7 +76,8 @@ function metinleriUygula() {
   rizaMetniniYaz();
   document.querySelectorAll("[data-secenek]").forEach((e) => (e.textContent = " " + secenekEtiketi(e.dataset.secenek)));
   $("model-durumu").textContent = durum.modelDurumu ? t(durum.modelDurumu) : "";
-  document.querySelectorAll(".hata").forEach((e) => (e.textContent = "")); // eski dildeki hatalar kalmasın
+  document.querySelectorAll(".hata, .paylasim-durum").forEach((e) => (e.textContent = "")); // eski dildeki mesajlar kalmasın
+  if (!$("qr").hidden) qrCiz(); // QR linki dili de taşır
 }
 
 function modelDurumu(anahtar) {
@@ -96,6 +98,81 @@ $("dil").addEventListener("click", () => {
 function sunucuHatasi(mesaj) {
   if (durum.dil !== "en") return mesaj;
   return SUNUCU_HATALARI_EN[mesaj] ?? `${t("kaydedilemedi")} (${mesaj})`;
+}
+
+// ── Paylaşma ve QR ──────────────────────────────────────────────────────────
+
+function paylasimLinki() {
+  return davetLinki(location.href, durum.davet || (DENEME ? "deneme" : null), durum.dil);
+}
+
+async function paylas(dugme) {
+  const link = paylasimLinki();
+  const metin = t("paylasim_metni");
+  const mesaj = dugme.closest(".paylasim").querySelector(".paylasim-durum");
+  mesaj.textContent = "";
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t("sayfa_basligi"), text: metin, url: link });
+      return;
+    } catch (e) {
+      if (e.name === "AbortError") return; // kişi paylaşmaktan vazgeçti
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(`${metin} ${link}`);
+    mesaj.textContent = t("link_kopyalandi");
+  } catch {
+    mesaj.textContent = `${t("link_kopyalanamadi")} ${link}`;
+  }
+}
+
+function qrKutuphanesi() {
+  if (window.qrcode) return Promise.resolve(window.qrcode);
+  durum.qrSozu ??= new Promise((coz, reddet) => {
+    const betik = document.createElement("script");
+    betik.src = QR_KUTUPHANESI.url;
+    betik.integrity = QR_KUTUPHANESI.integrity;
+    betik.crossOrigin = "anonymous";
+    betik.onload = () => (window.qrcode ? coz(window.qrcode) : reddet(new Error("qrcode")));
+    betik.onerror = () => {
+      durum.qrSozu = null;
+      betik.remove();
+      reddet(new Error("qrcode"));
+    };
+    document.head.appendChild(betik);
+  });
+  return durum.qrSozu;
+}
+
+async function qrCiz() {
+  $("qr-hata").textContent = "";
+  try {
+    const qrcode = await qrKutuphanesi();
+    const kod = qrcode(0, "M");
+    kod.addData(paylasimLinki());
+    kod.make();
+    $("qr-resim").src = kod.createDataURL(8, 4);
+    $("qr-resim").alt = t("qr_baslik");
+  } catch {
+    $("qr-hata").textContent = t("qr_yuklenemedi");
+  }
+}
+
+document.querySelectorAll(".paylas-dugme").forEach((d) => d.addEventListener("click", () => paylas(d)));
+document.querySelectorAll(".qr-dugme").forEach((d) =>
+  d.addEventListener("click", () => {
+    durum.qrDonus = BOLUMLER.find((b) => !$(b).hidden) || "giris";
+    $("qr-resim").removeAttribute("src");
+    goster("qr");
+    qrCiz();
+  })
+);
+$("qr-kapat").addEventListener("click", () => goster(durum.qrDonus || "giris"));
+
+function paylasimiGoster() {
+  const linkVar = Boolean(paylasimLinki());
+  document.querySelectorAll(".paylasim").forEach((e) => (e.hidden = !linkVar));
 }
 
 function goster(ad) {
@@ -177,6 +254,7 @@ function giris() {
   const davetVar = DENEME || Boolean(durum.davet);
   $("davet-yok").hidden = donen || davetVar;
   $("basla").hidden = donen || !davetVar;
+  paylasimiGoster();
   goster("giris");
 }
 
@@ -492,6 +570,7 @@ $("yukle").addEventListener("click", async () => {
       URL.revokeObjectURL(kare.url);
       durum.kareler.shift(); // yalnızca başarılı olanı çıkar: hata olursa kalanlar yeniden denenir
     }
+    paylasimiGoster();
     goster("bitti");
   } catch (e) {
     $("yukleme-hata").textContent = `${e.message} ${t("yukleme_tekrar")}`;

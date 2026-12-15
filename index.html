@@ -35,6 +35,11 @@
       <button id="kaydi-unut" class="ikincil" data-t="kaydi_unut">Bu cihazdaki kaydı unut</button>
     </div>
     <button id="basla" class="ana" data-t="basla">Başla</button>
+    <div class="paylasim" hidden>
+      <button class="ikincil paylas-dugme" data-t="arkadasina_gonder">Arkadaşına gönder</button>
+      <button class="ikincil qr-dugme" data-t="qr_goster">QR kodu göster</button>
+      <p class="soluk paylasim-durum" aria-live="polite"></p>
+    </div>
   </section>
 
   <!-- 2. Açık rıza -->
@@ -111,8 +116,22 @@
     <h2 data-t="bitti_baslik">Teşekkürler!</h2>
     <p><span data-t="bitti_kayit">Fotoğrafların kaydedildi. Kodun:</span> <b class="kod-goster"></b></p>
     <p data-t="bitti_tekrar"></p>
+    <p data-t="paylas_cagri"></p>
+    <div class="paylasim" hidden>
+      <button class="ikincil paylas-dugme" data-t="arkadasina_gonder">Arkadaşına gönder</button>
+      <button class="ikincil qr-dugme" data-t="qr_goster">QR kodu göster</button>
+      <p class="soluk paylasim-durum" aria-live="polite"></p>
+    </div>
     <p class="soluk"><span data-t="bitti_geri_al"></span> <span class="iletisim-goster"></span></p>
     <button id="bastan" class="ikincil" data-t="basa_don">Başa dön</button>
+  </section>
+  <!-- 8. QR kodu (davetli link) -->
+  <section id="qr" hidden>
+    <h2 data-t="qr_baslik">Telefonunun kamerasıyla okut</h2>
+    <img id="qr-resim" alt="">
+    <p class="soluk" data-t="qr_aciklama"></p>
+    <p id="qr-hata" class="hata" role="alert"></p>
+    <button id="qr-kapat" class="ikincil" data-t="kapat">Kapat</button>
   </section>
 </main>
 <script type="module" src="uygulama.js"></script>
