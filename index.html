@@ -10,79 +10,76 @@
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
+<!-- Metinler metinler.js'ten gelir (data-t = anahtar); buradaki Türkçe yalnızca yedektir. -->
 <main>
-  <div id="deneme-bandi" class="bant" hidden>Deneme modu: hiçbir şey yüklenmez.</div>
+  <div class="ust-cubuk">
+    <button id="dil" class="dil" data-t="dil_dugmesi" lang="en">English</button>
+  </div>
+  <div id="deneme-bandi" class="bant" hidden data-t="deneme_bandi">Deneme modu: hiçbir şey yüklenmez.</div>
 
   <!-- 1. Giriş -->
   <section id="giris">
-    <h1>BirBen cilt araştırması</h1>
-    <p>Yüzdeki görünür kızarıklığı ölçen bir model geliştiriyoruz. Katkın için yaklaşık
-      <b>2 dakikada</b> 3 makyajsız selfie çekeceğiz.</p>
+    <h1 data-t="giris_baslik">BirBen cilt araştırması</h1>
+    <p data-t="giris_aciklama">Yüzdeki görünür kızarıklığı ölçen bir model geliştiriyoruz.</p>
     <ol class="adimlar">
-      <li>Açık rıza metnini oku ve onayla</li>
-      <li>Üç kısa soru</li>
-      <li>Kamera seni yönlendirir, fotoğrafı kendisi çeker</li>
+      <li data-t="adim_riza">Açık rıza metnini oku ve onayla</li>
+      <li data-t="adim_sorular">Üç kısa soru</li>
+      <li data-t="adim_kamera">Kamera seni yönlendirir, fotoğrafı kendisi çeker</li>
     </ol>
-    <p class="soluk">Fotoğraflar adın yerine bir kodla saklanır. Bu bir tanı aracı değildir.</p>
-    <div id="tarayici-uyarisi" class="uyari" hidden>
-      Kamera bu uygulamanın içinde açılmayabilir. Sağ üstteki menüden
-      <b>“Tarayıcıda aç”</b> (Safari / Chrome) seçeneğini kullan.
-    </div>
-    <div id="davet-yok" class="uyari" hidden>
-      Bu sayfa yalnızca davet bağlantısıyla açılır. Bağlantıyı sana gönderen kişiden yeniden iste.
-    </div>
+    <p class="soluk" data-t="giris_not">Fotoğraflar adın yerine bir kodla saklanır. Bu bir tanı aracı değildir.</p>
+    <div id="tarayici-uyarisi" class="uyari" hidden data-t="tarayici_uyarisi"></div>
+    <div id="davet-yok" class="uyari" hidden data-t="davet_yok"></div>
     <div id="donen-kullanici" hidden>
-      <p>Tekrar hoş geldin! Kodun: <b id="donen-kod"></b></p>
-      <button id="yeni-oturum" class="ana">Yeni çekim yap</button>
-      <button id="kaydi-unut" class="ikincil">Bu cihazdaki kaydı unut</button>
+      <p><span data-t="tekrar_hos_geldin">Tekrar hoş geldin! Kodun:</span> <b id="donen-kod"></b></p>
+      <button id="yeni-oturum" class="ana" data-t="yeni_cekim">Yeni çekim yap</button>
+      <button id="kaydi-unut" class="ikincil" data-t="kaydi_unut">Bu cihazdaki kaydı unut</button>
     </div>
-    <button id="basla" class="ana">Başla</button>
+    <button id="basla" class="ana" data-t="basla">Başla</button>
   </section>
 
   <!-- 2. Açık rıza -->
   <section id="riza" hidden>
-    <h2>Açık rıza metni</h2>
+    <h2 data-t="riza_baslik">Açık rıza metni</h2>
     <div id="riza-metni" class="metin"></div>
-    <label class="alan">Ad soyad
+    <label class="alan"><span data-t="ad_soyad">Ad soyad</span>
       <input id="ad-soyad" autocomplete="name" maxlength="80" required></label>
-    <label class="alan">Telefon veya e-posta
-      <small>Rızanı geri almak istersen sana ulaşabilmemiz için.</small>
+    <label class="alan"><span data-t="iletisim">Telefon veya e-posta</span>
+      <small data-t="iletisim_aciklama">Rızanı geri almak istersen sana ulaşabilmemiz için.</small>
       <input id="iletisim" autocomplete="email" maxlength="80" required></label>
-    <label class="kutu"><input type="checkbox" id="yas18"> 18 yaşından büyüğüm</label>
+    <label class="kutu"><input type="checkbox" id="yas18"> <span data-t="yas18">18 yaşından büyüğüm</span></label>
     <label class="kutu"><input type="checkbox" id="acik-riza"> <span id="acik-riza-metni"></span></label>
     <fieldset>
-      <legend>Başvuru videosu ve sunum (isteğe bağlı)</legend>
-      <small>Yüzümün BirBen'in hibe başvurusu videosunda veya sunumunda gösterilmesine izin
-        veriyor musun? “Hayır” demen katılımını etkilemez.</small>
-      <label class="kutu"><input type="radio" name="video" value="Evet"> Evet, izin veriyorum</label>
-      <label class="kutu"><input type="radio" name="video" value="Hayır"> Hayır</label>
+      <legend data-t="video_baslik">Başvuru videosu ve sunum (isteğe bağlı)</legend>
+      <small data-t="video_aciklama"></small>
+      <label class="kutu"><input type="radio" name="video" value="Evet"> <span data-t="video_evet">Evet, izin veriyorum</span></label>
+      <label class="kutu"><input type="radio" name="video" value="Hayır"> <span data-t="video_hayir">Hayır</span></label>
     </fieldset>
     <p id="riza-hata" class="hata" role="alert"></p>
-    <button id="riza-ileri" class="ana">Devam</button>
+    <button id="riza-ileri" class="ana" data-t="devam">Devam</button>
   </section>
 
   <!-- 3. Bilgiler -->
   <section id="bilgiler" hidden>
-    <h2>Üç kısa soru</h2>
-    <p class="soluk">Sonuçları farklı gruplarda ayrı ayrı doğrulamak için soruyoruz.</p>
-    <fieldset data-alan="cinsiyet"><legend>Cinsiyet</legend></fieldset>
-    <fieldset data-alan="yas_araligi"><legend>Yaş aralığı</legend></fieldset>
-    <fieldset data-alan="cilt_tonu"><legend>Cilt tonu (kendi değerlendirmen)</legend></fieldset>
+    <h2 data-t="sorular_baslik">Üç kısa soru</h2>
+    <p class="soluk" data-t="sorular_aciklama"></p>
+    <fieldset data-alan="cinsiyet"><legend data-t="soru_cinsiyet">Cinsiyet</legend></fieldset>
+    <fieldset data-alan="yas_araligi"><legend data-t="soru_yas">Yaş aralığı</legend></fieldset>
+    <fieldset data-alan="cilt_tonu"><legend data-t="soru_ten">Cilt tonu (kendi değerlendirmen)</legend></fieldset>
     <p id="bilgi-hata" class="hata" role="alert"></p>
-    <button id="kaydol" class="ana">Kaydet ve devam et</button>
+    <button id="kaydol" class="ana" data-t="kaydol">Kaydet ve devam et</button>
   </section>
 
   <!-- 4. Hazırlık -->
   <section id="hazirlik" hidden>
-    <h2>Çekimden önce</h2>
-    <p>Kodun: <b class="kod-goster"></b></p>
-    <label class="kutu"><input type="checkbox" class="kontrol"> Makyajsızım (fondöten, kapatıcı, pudra, allık yok)</label>
-    <label class="kutu"><input type="checkbox" class="kontrol"> Gözlüğümü çıkardım</label>
-    <label class="kutu"><input type="checkbox" class="kontrol"> Saçım alnımda değil (gerekirse toka)</label>
-    <label class="kutu"><input type="checkbox" class="kontrol"> Yüzüm pencereye ya da beyaz ışığa dönük; renkli ışık yok</label>
+    <h2 data-t="hazirlik_baslik">Çekimden önce</h2>
+    <p><span data-t="kodun">Kodun:</span> <b class="kod-goster"></b></p>
+    <label class="kutu"><input type="checkbox" class="kontrol"> <span data-t="kontrol_makyaj">Makyajsızım</span></label>
+    <label class="kutu"><input type="checkbox" class="kontrol"> <span data-t="kontrol_gozluk">Gözlüğümü çıkardım</span></label>
+    <label class="kutu"><input type="checkbox" class="kontrol"> <span data-t="kontrol_sac">Saçım alnımda değil</span></label>
+    <label class="kutu"><input type="checkbox" class="kontrol"> <span data-t="kontrol_isik">Yüzüm pencereye ya da beyaz ışığa dönük</span></label>
     <p id="model-durumu" class="soluk"></p>
     <p id="hazirlik-hata" class="hata" role="alert"></p>
-    <button id="kamera-ac" class="ana" disabled>Kamerayı aç</button>
+    <button id="kamera-ac" class="ana" disabled data-t="kamera_ac">Kamerayı aç</button>
   </section>
 
   <!-- 5. Kamera -->
@@ -94,30 +91,28 @@
       </svg>
       <div id="geri-sayim" class="geri-sayim" hidden></div>
     </div>
-    <p id="yonerge" class="yonerge" aria-live="polite">Kamera açılıyor…</p>
+    <p id="yonerge" class="yonerge" aria-live="polite"></p>
     <div class="kareler" id="kare-noktalari"></div>
-    <button id="kamera-iptal" class="ikincil">Vazgeç</button>
+    <button id="kamera-iptal" class="ikincil" data-t="vazgec">Vazgeç</button>
   </section>
 
   <!-- 6. Önizleme ve yükleme -->
   <section id="onizleme" hidden>
-    <h2>Fotoğrafların</h2>
+    <h2 data-t="onizleme_baslik">Fotoğrafların</h2>
     <div id="kucukler" class="kucukler"></div>
     <p id="yukleme-durumu" class="soluk"></p>
     <p id="yukleme-hata" class="hata" role="alert"></p>
-    <button id="yukle" class="ana">Gönder</button>
-    <button id="tekrar-cek" class="ikincil">Tekrar çek</button>
+    <button id="yukle" class="ana" data-t="gonder">Gönder</button>
+    <button id="tekrar-cek" class="ikincil" data-t="tekrar_cek">Tekrar çek</button>
   </section>
 
   <!-- 7. Bitti -->
   <section id="bitti" hidden>
-    <h2>Teşekkürler!</h2>
-    <p>Fotoğrafların kaydedildi. Kodun: <b class="kod-goster"></b></p>
-    <p>Farklı bir gün tekrar çekersen, zaman içindeki değişimi ölçmemize çok yardımcı olur.
-      Bu linki aynı telefonda açman yeterli.</p>
-    <p class="soluk">Rızanı geri almak ya da fotoğraflarını sildirmek için kodunu yazarak
-      <span class="iletisim-goster"></span> adresine yazabilirsin.</p>
-    <button id="bastan" class="ikincil">Başa dön</button>
+    <h2 data-t="bitti_baslik">Teşekkürler!</h2>
+    <p><span data-t="bitti_kayit">Fotoğrafların kaydedildi. Kodun:</span> <b class="kod-goster"></b></p>
+    <p data-t="bitti_tekrar"></p>
+    <p class="soluk"><span data-t="bitti_geri_al"></span> <span class="iletisim-goster"></span></p>
+    <button id="bastan" class="ikincil" data-t="basa_don">Başa dön</button>
   </section>
 </main>
 <script type="module" src="uygulama.js"></script>

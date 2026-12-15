@@ -1,15 +1,37 @@
 // BirBen araştırma çekim sayfası: rıza → bilgiler → yönlendirmeli kamera → yükleme.
 import * as A from "./ayar.js";
 import { degerlendir, geometri, isikOlc } from "./kalite.js";
-import { ACIK_RIZA_ONAYI, ILETISIM, RIZA_PARAGRAFLARI, RIZA_SURUMU, SECENEKLER } from "./riza.js";
+import { METINLER, SECENEK_ETIKETLERI, SUNUCU_HATALARI_EN, YONERGELER, dilSec } from "./metinler.js";
+import {
+  ACIK_RIZA_ONAYI,
+  ACIK_RIZA_ONAYI_EN,
+  ILETISIM,
+  RIZA_PARAGRAFLARI,
+  RIZA_PARAGRAFLARI_EN,
+  RIZA_SURUMU,
+  SECENEKLER,
+} from "./riza.js";
 const KAYIT_ANAHTARI = "birben-cekim-kaydi";
 const DAVET_ANAHTARI = "birben-cekim-davet";
+const DIL_ANAHTARI = "birben-cekim-dil";
 const DENEME = !A.KAYIT_ADRESI;
 
 const $ = (id) => document.getElementById(id);
 const BOLUMLER = ["giris", "riza", "bilgiler", "hazirlik", "kamera", "onizleme", "bitti"];
 
+// Dil, davet kodu adresten silinmeden ÖNCE okunur (?dil=en ile İngilizce link verilebilir).
+const adres = new URLSearchParams(location.search);
+function kayitliDil() {
+  try {
+    return localStorage.getItem(DIL_ANAHTARI);
+  } catch {
+    return null;
+  }
+}
+
 const durum = {
+  dil: dilSec(adres.get("dil") || adres.get("lang"), kayitliDil(), navigator.languages || [navigator.language]),
+  modelDurumu: "", // metin anahtarı: dil değişince yeniden yazılır
   riza: null,
   kayit: kayitOku(),
   davet: davetOku(),
@@ -19,6 +41,62 @@ const durum = {
   kareler: [], // {blob, url, kalite}
   oturum: null,
 };
+
+// ── Dil ─────────────────────────────────────────────────────────────────────
+
+function t(anahtar, degerler = {}) {
+  const metin = METINLER[durum.dil][anahtar] ?? METINLER.tr[anahtar] ?? anahtar;
+  return metin.replace(/\{(\w+)\}/g, (_, ad) => String(degerler[ad] ?? ""));
+}
+
+function secenekEtiketi(deger) {
+  return SECENEK_ETIKETLERI[durum.dil]?.[deger] ?? deger;
+}
+
+function rizaMetniniYaz() {
+  const paragraflar = durum.dil === "en" ? RIZA_PARAGRAFLARI_EN : RIZA_PARAGRAFLARI;
+  $("riza-metni").replaceChildren(
+    ...paragraflar.map(([baslik, metin]) => {
+      const p = document.createElement("p");
+      const b = document.createElement("b");
+      b.textContent = baslik + ": ";
+      p.append(b, metin);
+      return p;
+    })
+  );
+  $("acik-riza-metni").textContent = durum.dil === "en" ? ACIK_RIZA_ONAYI_EN : ACIK_RIZA_ONAYI;
+}
+
+function metinleriUygula() {
+  document.documentElement.lang = durum.dil;
+  document.title = t("sayfa_basligi");
+  document.querySelectorAll("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t)));
+  $("dil").lang = durum.dil === "tr" ? "en" : "tr"; // düğme diğer dilin adını gösterir
+  rizaMetniniYaz();
+  document.querySelectorAll("[data-secenek]").forEach((e) => (e.textContent = " " + secenekEtiketi(e.dataset.secenek)));
+  $("model-durumu").textContent = durum.modelDurumu ? t(durum.modelDurumu) : "";
+  document.querySelectorAll(".hata").forEach((e) => (e.textContent = "")); // eski dildeki hatalar kalmasın
+}
+
+function modelDurumu(anahtar) {
+  durum.modelDurumu = anahtar;
+  $("model-durumu").textContent = t(anahtar);
+}
+
+$("dil").addEventListener("click", () => {
+  durum.dil = durum.dil === "tr" ? "en" : "tr";
+  try {
+    localStorage.setItem(DIL_ANAHTARI, durum.dil);
+  } catch {
+    /* gizli sekme: yalnızca bu oturum için geçerli */
+  }
+  metinleriUygula();
+});
+
+function sunucuHatasi(mesaj) {
+  if (durum.dil !== "en") return mesaj;
+  return SUNUCU_HATALARI_EN[mesaj] ?? `${t("kaydedilemedi")} (${mesaj})`;
+}
 
 function goster(ad) {
   for (const b of BOLUMLER) $(b).hidden = b !== ad;
@@ -74,12 +152,13 @@ async function sunucuya(veri) {
     const govde = await yanit.json();
     if (!govde.tamam) {
       // ayrinti: sunucu kurulum sorununu teşhis etmek için (ekran görüntüsüyle bize iletilebilir).
-      throw new Error((govde.hata || "Kaydedilemedi") + (govde.ayrinti ? ` (ayrıntı: ${govde.ayrinti})` : ""));
+      const mesaj = govde.hata ? sunucuHatasi(govde.hata) : t("kaydedilemedi");
+      throw new Error(mesaj + (govde.ayrinti ? ` (${t("ayrinti")}: ${govde.ayrinti})` : ""));
     }
     return govde;
   } catch (e) {
-    if (e.name === "AbortError") throw new Error("Bağlantı zaman aşımına uğradı; tekrar dene");
-    if (e instanceof TypeError) throw new Error("İnternet bağlantısını kontrol edip tekrar dene");
+    if (e.name === "AbortError") throw new Error(t("zaman_asimi"));
+    if (e instanceof TypeError) throw new Error(t("baglanti_yok"));
     throw e;
   } finally {
     clearTimeout(zamanlayici);
@@ -104,7 +183,7 @@ function giris() {
 $("basla").addEventListener("click", () => goster("riza"));
 $("yeni-oturum").addEventListener("click", hazirlik);
 $("kaydi-unut").addEventListener("click", () => {
-  if (!confirm("Bu cihazdaki kod silinsin mi? Fotoğrafların silinmez; sonraki çekimde yeni bir kod alırsın.")) return;
+  if (!confirm(t("kaydi_unut_onay"))) return;
   localStorage.removeItem(KAYIT_ANAHTARI);
   durum.kayit = null;
   giris();
@@ -112,28 +191,28 @@ $("kaydi-unut").addEventListener("click", () => {
 
 // ── 2. Rıza ─────────────────────────────────────────────────────────────────
 
-for (const [baslik, metin] of RIZA_PARAGRAFLARI) {
-  const p = document.createElement("p");
-  const b = document.createElement("b");
-  b.textContent = baslik + ": ";
-  p.append(b, metin);
-  $("riza-metni").appendChild(p);
-}
-$("acik-riza-metni").textContent = ACIK_RIZA_ONAYI;
-
 $("riza-ileri").addEventListener("click", () => {
   const ad = $("ad-soyad").value.trim();
   const iletisim = $("iletisim").value.trim();
   const video = document.querySelector('input[name="video"]:checked')?.value;
   let hata = "";
-  if (ad.length < 3) hata = "Ad soyad yaz.";
-  else if (iletisim.length < 5) hata = "Telefon veya e-posta yaz.";
-  else if (!$("yas18").checked) hata = "Katılmak için 18 yaşından büyük olmak gerekiyor.";
-  else if (!$("acik-riza").checked) hata = "Devam etmek için açık rıza onayı gerekiyor.";
-  else if (!video) hata = "Video ve sunum izni için bir seçim yap.";
+  if (ad.length < 3) hata = t("hata_ad");
+  else if (iletisim.length < 5) hata = t("hata_iletisim");
+  else if (!$("yas18").checked) hata = t("hata_yas");
+  else if (!$("acik-riza").checked) hata = t("hata_riza");
+  else if (!video) hata = t("hata_video");
   $("riza-hata").textContent = hata;
   if (hata) return;
-  durum.riza = { surum: RIZA_SURUMU, ad_soyad: ad, iletisim, yas18: true, acik_riza: true, video_izni: video };
+  // dil: rızanın hangi dildeki metne verildiği (rıza listesine yazılır).
+  durum.riza = {
+    surum: RIZA_SURUMU,
+    dil: durum.dil,
+    ad_soyad: ad,
+    iletisim,
+    yas18: true,
+    acik_riza: true,
+    video_izni: video,
+  };
   goster("bilgiler");
 });
 
@@ -146,8 +225,10 @@ for (const alan of document.querySelectorAll("#bilgiler fieldset")) {
     const girdi = document.createElement("input");
     girdi.type = "radio";
     girdi.name = alan.dataset.alan;
-    girdi.value = secenek;
-    etiket.append(girdi, " " + secenek);
+    girdi.value = secenek; // gönderilen değer her dilde Türkçe
+    const yazi = document.createElement("span");
+    yazi.dataset.secenek = secenek;
+    etiket.append(girdi, yazi);
     alan.appendChild(etiket);
   }
 }
@@ -157,7 +238,7 @@ $("kaydol").addEventListener("click", async () => {
   for (const alan of Object.keys(SECENEKLER)) {
     bilgiler[alan] = document.querySelector(`input[name="${alan}"]:checked`)?.value;
     if (!bilgiler[alan]) {
-      $("bilgi-hata").textContent = "Lütfen üç soruyu da yanıtla.";
+      $("bilgi-hata").textContent = t("hata_sorular");
       return;
     }
   }
@@ -205,10 +286,10 @@ function hazirlik() {
   document.querySelectorAll(".kontrol").forEach((k) => (k.checked = false));
   $("kamera-ac").disabled = true;
   $("hazirlik-hata").textContent = "";
-  $("model-durumu").textContent = "Yüz modeli hazırlanıyor…";
+  modelDurumu("model_yukleniyor");
   modeliYukle().then(
-    () => ($("model-durumu").textContent = "Yüz modeli hazır."),
-    () => ($("model-durumu").textContent = "Yüz modeli yüklenemedi; bağlantını kontrol et.")
+    () => modelDurumu("model_hazir"),
+    () => modelDurumu("model_hata")
   );
   goster("hazirlik");
 }
@@ -229,9 +310,7 @@ $("kamera-ac").addEventListener("click", async () => {
     });
   } catch (e) {
     $("hazirlik-hata").textContent =
-      e?.name === "NotAllowedError"
-        ? "Kamera izni verilmedi. Tarayıcı ayarlarından bu site için kameraya izin ver."
-        : "Kamera açılamadı. Linki Safari ya da Chrome'da açmayı dene.";
+      e?.name === "NotAllowedError" ? t("kamera_izin_yok") : t("kamera_acilamadi");
     return;
   }
   kamerayiBaslat();
@@ -294,6 +373,7 @@ async function kamerayiBaslat() {
   await video.play();
   durum.kareler = [];
   durum.oturum = (crypto.randomUUID?.() || String(Date.now())).slice(0, 8);
+  $("yonerge").textContent = t("kamera_aciliyor");
   kareNoktalari();
   goster("kamera");
 
@@ -316,7 +396,7 @@ async function kamerayiBaslat() {
         uygunBaslangic = null;
         geriSayimBitis = null;
         $("geri-sayim").hidden = true;
-        $("yonerge").textContent = sorunlar[0].mesaj;
+        $("yonerge").textContent = YONERGELER[durum.dil][sorunlar[0].kod] ?? sorunlar[0].mesaj;
       } else if (durum.kareler.length === 0) {
         uygunBaslangic ??= simdi;
         if (simdi - uygunBaslangic >= A.HAZIR_BEKLEME_MS) {
@@ -324,13 +404,13 @@ async function kamerayiBaslat() {
           const kalan = Math.ceil((geriSayimBitis - simdi) / 1000);
           $("geri-sayim").hidden = kalan <= 0;
           $("geri-sayim").textContent = String(kalan);
-          $("yonerge").textContent = "Harika, sabit dur";
+          $("yonerge").textContent = t("sabit_dur");
           if (kalan <= 0) sonrakiKare = simdi;
         } else {
-          $("yonerge").textContent = "Harika, sabit dur";
+          $("yonerge").textContent = t("sabit_dur");
         }
       } else {
-        $("yonerge").textContent = "Sabit dur, çekiliyor…";
+        $("yonerge").textContent = t("cekiliyor");
       }
 
       if (uygun && sonrakiKare && simdi >= sonrakiKare) {
@@ -373,7 +453,7 @@ function onizleme() {
     ...durum.kareler.map((kare) => {
       const img = document.createElement("img");
       img.src = kare.url;
-      img.alt = "Çekilen fotoğraf";
+      img.alt = t("foto_alt");
       return img;
     })
   );
@@ -399,7 +479,7 @@ $("yukle").addEventListener("click", async () => {
     while (durum.kareler.length) {
       const kare = durum.kareler[0];
       const toplam = durum.kareler.length;
-      $("yukleme-durumu").textContent = `Gönderiliyor… (${A.KARE_SAYISI - toplam + 1}/${A.KARE_SAYISI})`;
+      $("yukleme-durumu").textContent = t("gonderiliyor", { sira: A.KARE_SAYISI - toplam + 1, toplam: A.KARE_SAYISI });
       await sunucuya({
         islem: "foto",
         kod: durum.kayit.kod,
@@ -414,7 +494,7 @@ $("yukle").addEventListener("click", async () => {
     }
     goster("bitti");
   } catch (e) {
-    $("yukleme-hata").textContent = e.message + " Gönderilmeyen fotoğraflar için tekrar “Gönder”e bas.";
+    $("yukleme-hata").textContent = `${e.message} ${t("yukleme_tekrar")}`;
     $("yukle").disabled = false;
   }
 });
@@ -427,4 +507,5 @@ $("tekrar-cek").addEventListener("click", () => {
 
 $("bastan").addEventListener("click", giris);
 
+metinleriUygula();
 giris();

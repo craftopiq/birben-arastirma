@@ -54,3 +54,9 @@ button.ikincil { background: transparent; color: var(--vurgu); border: 1.5px sol
 .kareler span.dolu { background: var(--iyi); }
 .kucukler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .kucukler img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 10px; transform: scaleX(-1); }
+
+.ust-cubuk { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+.dil {
+  background: none; border: 1px solid #d9cfe3; color: var(--vurgu); border-radius: 999px;
+  padding: 4px 12px; font: inherit; font-size: 14px; width: auto; min-height: 0; cursor: pointer;
+}
